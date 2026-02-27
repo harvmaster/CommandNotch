@@ -27,12 +27,14 @@
 		C4C93F2911B41BC19A2AE934 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A973877BCE6084D0EBBBDBD /* SettingsWindowController.swift */; };
 		CC26C1677258E44F0D7B106A /* SwiftTermView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E47000112562615C7E59489 /* SwiftTermView.swift */; };
 		E9A064422790735E033E534F /* TerminalManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA6843B571B41986DE386F5F /* TerminalManager.swift */; };
+		EA604F3F38D6638C7236CDC2 /* LaunchAtLoginHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B567F3B5D006D2B35630CFF /* LaunchAtLoginHelper.swift */; };
 		F0130A88D1453CD199FA65D7 /* NSScreen+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CED6A0F25A6E57D8AA308A /* NSScreen+Extensions.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		02FEFF9074A85F02C43D9408 /* NotchWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchWindow.swift; sourceTree = "<group>"; };
 		0A973877BCE6084D0EBBBDBD /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		0B567F3B5D006D2B35630CFF /* LaunchAtLoginHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginHelper.swift; sourceTree = "<group>"; };
 		15A290D4D21D6C01A583A372 /* ScreenManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenManager.swift; sourceTree = "<group>"; };
 		1E47000112562615C7E59489 /* SwiftTermView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftTermView.swift; sourceTree = "<group>"; };
 		1FC09C538CBE7C2D072008B2 /* NotchShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchShape.swift; sourceTree = "<group>"; };
@@ -79,6 +81,7 @@
 			isa = PBXGroup;
 			children = (
 				3B72743F178231E0B06DD3DE /* HotkeyManager.swift */,
+				0B567F3B5D006D2B35630CFF /* LaunchAtLoginHelper.swift */,
 				EA1CD1DE020F0467AFB98DE3 /* PopoutWindowController.swift */,
 				15A290D4D21D6C01A583A372 /* ScreenManager.swift */,
 				0A973877BCE6084D0EBBBDBD /* SettingsWindowController.swift */,
@@ -223,6 +226,7 @@
 				88EBFBB2292659EA7C42A8F9 /* HotkeyBinding.swift in Sources */,
 				4D5125E11B4DDBDB3DFACBAF /* HotkeyManager.swift in Sources */,
 				7BD705CA6A34117929B362EC /* HotkeyRecorderView.swift in Sources */,
+				EA604F3F38D6638C7236CDC2 /* LaunchAtLoginHelper.swift in Sources */,
 				F0130A88D1453CD199FA65D7 /* NSScreen+Extensions.swift in Sources */,
 				2213F430F3D8A88033607CD2 /* NotchSettings.swift in Sources */,
 				4566E6B87CB62AF5C8D4B9D8 /* NotchShape.swift in Sources */,

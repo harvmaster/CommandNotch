@@ -9,6 +9,7 @@ enum NotchSettings {
         static let openNotchOnHover      = "openNotchOnHover"
         static let minimumHoverDuration  = "minimumHoverDuration"
         static let showMenuBarIcon       = "showMenuBarIcon"
+        static let launchAtLogin         = "launchAtLogin"
 
         // Sizing — closed state
         static let notchHeight           = "notchHeight"
@@ -58,6 +59,7 @@ enum NotchSettings {
         static let openNotchOnHover: Bool       = true
         static let minimumHoverDuration: Double = 0.3
         static let showMenuBarIcon: Bool        = true
+        static let launchAtLogin: Bool          = false
 
         static let notchHeight: Double          = 32
         static let nonNotchHeight: Double       = 32
@@ -102,6 +104,7 @@ enum NotchSettings {
             Keys.openNotchOnHover:      Defaults.openNotchOnHover,
             Keys.minimumHoverDuration:  Defaults.minimumHoverDuration,
             Keys.showMenuBarIcon:       Defaults.showMenuBarIcon,
+            Keys.launchAtLogin:         Defaults.launchAtLogin,
 
             Keys.notchHeight:           Defaults.notchHeight,
             Keys.nonNotchHeight:        Defaults.nonNotchHeight,

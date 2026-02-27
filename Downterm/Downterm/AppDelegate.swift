@@ -11,6 +11,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NotchSettings.registerDefaults()
         NSApp.setActivationPolicy(.accessory)
 
+        // Sync the launch-at-login toggle with the actual system state
+        // in case the user toggled it from System Settings.
+        UserDefaults.standard.set(LaunchAtLoginHelper.isEnabled, forKey: NotchSettings.Keys.launchAtLogin)
+
         ScreenManager.shared.start()
         observeDisplayPreference()
         observeSizePreferences()
