@@ -36,11 +36,20 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, Termina
 
     private func startShell() {
         let shellPath = resolveShell()
+        let shellName = (shellPath as NSString).lastPathComponent
+        let loginExecName = "-\(shellName)"
+
         FileManager.default.changeCurrentDirectoryPath(NSHomeDirectory())
         let proc = LocalProcess(delegate: self)
-        proc.startProcess(executable: shellPath)
+        // Launch as a login shell so user startup files initialize PATH/tools.
+        proc.startProcess(
+            executable: shellPath,
+            args: ["-l"],
+            environment: nil,
+            execName: loginExecName
+        )
         process = proc
-        title = (shellPath as NSString).lastPathComponent
+        title = shellName
     }
 
     private func resolveShell() -> String {
