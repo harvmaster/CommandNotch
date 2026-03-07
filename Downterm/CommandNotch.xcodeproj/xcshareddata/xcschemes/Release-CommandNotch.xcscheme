@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "1485207FA11756EC2DF4F08B"
-               BuildableName = "Downterm.app"
-               BlueprintName = "Downterm"
-               ReferencedContainer = "container:Downterm.xcodeproj">
+               BuildableName = "CommandNotch.app"
+               BlueprintName = "CommandNotch"
+               ReferencedContainer = "container:CommandNotch.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,9 +45,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "1485207FA11756EC2DF4F08B"
-            BuildableName = "Downterm.app"
-            BlueprintName = "Downterm"
-            ReferencedContainer = "container:Downterm.xcodeproj">
+            BuildableName = "CommandNotch.app"
+            BlueprintName = "CommandNotch"
+            ReferencedContainer = "container:CommandNotch.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -62,9 +62,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "1485207FA11756EC2DF4F08B"
-            BuildableName = "Downterm.app"
-            BlueprintName = "Downterm"
-            ReferencedContainer = "container:Downterm.xcodeproj">
+            BuildableName = "CommandNotch.app"
+            BlueprintName = "CommandNotch"
+            ReferencedContainer = "container:CommandNotch.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

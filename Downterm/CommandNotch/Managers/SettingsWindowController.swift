@@ -33,7 +33,7 @@ class SettingsWindowController: NSObject, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        win.title = "Downterm Settings"
+        win.title = "CommandNotch Settings"
         win.contentView = hostingView
         win.center()
         win.delegate = self

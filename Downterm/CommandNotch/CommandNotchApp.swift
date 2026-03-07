@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Main entry point for the Downterm application.
+/// Main entry point for the CommandNotch application.
 /// Provides a MenuBarExtra for quick access to settings and app controls.
 /// The notch windows and terminal sessions are managed by AppDelegate + ScreenManager.
 @main
-struct DowntermApp: App {
+struct CommandNotchApp: App {
 
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
@@ -12,7 +12,7 @@ struct DowntermApp: App {
     private var showMenuBarIcon = NotchSettings.Defaults.showMenuBarIcon
 
     var body: some Scene {
-        MenuBarExtra("Downterm", systemImage: "terminal", isInserted: $showMenuBarIcon) {
+        MenuBarExtra("CommandNotch", systemImage: "terminal", isInserted: $showMenuBarIcon) {
             Button("Toggle Notch") {
                 ScreenManager.shared.toggleNotchOnActiveScreen()
             }
@@ -27,7 +27,7 @@ struct DowntermApp: App {
 
             Divider()
 
-            Button("Quit Downterm") {
+            Button("Quit CommandNotch") {
                 NSApplication.shared.terminate(nil)
             }
             .keyboardShortcut("Q", modifiers: .command)

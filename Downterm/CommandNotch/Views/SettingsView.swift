@@ -370,7 +370,7 @@ struct AboutSettingsView: View {
             Image(systemName: "terminal")
                 .font(.system(size: 64))
                 .foregroundStyle(.secondary)
-            Text("Downterm")
+            Text("CommandNotch")
                 .font(.largeTitle.bold())
             Text("Version 0.3.0")
                 .foregroundStyle(.secondary)
