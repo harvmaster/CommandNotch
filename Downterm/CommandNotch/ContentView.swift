@@ -160,6 +160,7 @@ struct ContentView: View {
         } else {
             hoverTask?.cancel()
             withAnimation(hoverAnimation) { vm.isHovering = false }
+            vm.clearHoverOpenSuppression()
         }
     }
 
@@ -168,6 +169,7 @@ struct ContentView: View {
         guard openNotchOnHover,
               vm.notchState == .closed,
               !vm.isCloseTransitionActive,
+              !vm.suppressHoverOpenUntilHoverExit,
               vm.isHovering else { return }
 
         hoverTask = Task { @MainActor in
@@ -175,7 +177,8 @@ struct ContentView: View {
             guard !Task.isCancelled,
                   vm.isHovering,
                   vm.notchState == .closed,
-                  !vm.isCloseTransitionActive else { return }
+                  !vm.isCloseTransitionActive,
+                  !vm.suppressHoverOpenUntilHoverExit else { return }
             vm.requestOpen?()
         }
     }

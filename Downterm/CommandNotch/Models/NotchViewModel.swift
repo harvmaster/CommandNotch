@@ -12,6 +12,7 @@ class NotchViewModel: ObservableObject {
     @Published var closedNotchSize: CGSize
     @Published var isHovering: Bool = false
     @Published var isCloseTransitionActive: Bool = false
+    @Published var suppressHoverOpenUntilHoverExit: Bool = false
 
     let terminalManager = TerminalManager.shared
 
@@ -74,6 +75,9 @@ class NotchViewModel: ObservableObject {
     func beginCloseTransition() {
         closeTransitionTask?.cancel()
         isCloseTransitionActive = true
+        if isHovering {
+            suppressHoverOpenUntilHoverExit = true
+        }
 
         let delay = closeInteractionLockDuration
         closeTransitionTask = Task { @MainActor [weak self] in
@@ -88,6 +92,10 @@ class NotchViewModel: ObservableObject {
         closeTransitionTask?.cancel()
         closeTransitionTask = nil
         isCloseTransitionActive = false
+    }
+
+    func clearHoverOpenSuppression() {
+        suppressHoverOpenUntilHoverExit = false
     }
 
     deinit {
