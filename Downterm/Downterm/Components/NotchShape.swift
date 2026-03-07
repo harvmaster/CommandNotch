@@ -5,13 +5,13 @@ import SwiftUI
 /// between the compact closed state and the expanded open state.
 ///
 /// The shape uses quadratic Bezier curves to produce the distinctive
-/// "ear" ramps on each side when closed, and a clean rounded-bottom
+/// top-edge cut-ins of the closed notch, and a clean rounded-bottom
 /// rectangle when open (topCornerRadius approaches 0).
 struct NotchShape: Shape {
 
-    /// Radius applied to the top-left and top-right outer corners (the "ears").
-    /// When close to 0, the top corners become sharp and the shape is a
-    /// rectangle with rounded bottom corners — no visible ear ramps.
+    /// Radius applied to the top-left and top-right transitions where the notch
+    /// curves away from the screen edge. When close to 0, the top corners become
+    /// sharp and the shape is a rectangle with rounded bottom corners.
     var topCornerRadius: CGFloat
 
     /// Radius applied to the bottom-left and bottom-right inner corners.
@@ -46,10 +46,10 @@ struct NotchShape: Shape {
         path.move(to: CGPoint(x: minX, y: minY))
 
         if topR > 0.5 {
-            // Top-left ear: curve down from the top edge
+            // Leave the screen edge horizontally, then turn into the side wall.
             path.addQuadCurve(
                 to: CGPoint(x: minX + topR, y: minY + topR),
-                control: CGPoint(x: minX, y: minY + topR)
+                control: CGPoint(x: minX + topR, y: minY)
             )
         } else {
             path.addLine(to: CGPoint(x: minX, y: minY))
@@ -73,14 +73,14 @@ struct NotchShape: Shape {
             control: CGPoint(x: maxX - topR, y: maxY)
         )
 
-        // Right edge up to top-right ear area
+        // Right edge up to the top-right transition
         path.addLine(to: CGPoint(x: maxX - topR, y: minY + topR))
 
         if topR > 0.5 {
-            // Top-right ear: curve back up to the top edge
+            // Mirror the top-left transition.
             path.addQuadCurve(
                 to: CGPoint(x: maxX, y: minY),
-                control: CGPoint(x: maxX, y: minY + topR)
+                control: CGPoint(x: maxX - topR, y: minY)
             )
         } else {
             path.addLine(to: CGPoint(x: maxX, y: minY))
@@ -100,8 +100,8 @@ extension NotchShape {
         NotchShape(topCornerRadius: 6, bottomCornerRadius: 14)
     }
 
-    /// Open-state shape: no ear ramps, just rounded bottom corners.
-    /// topCornerRadius is near-zero so the ears disappear and the panel
+    /// Open-state shape: no top-edge cut-ins, just rounded bottom corners.
+    /// topCornerRadius is near-zero so the top becomes effectively flat and the panel
     /// extends flush to the top edge of the screen.
     static var opened: NotchShape {
         NotchShape(topCornerRadius: 0, bottomCornerRadius: 24)

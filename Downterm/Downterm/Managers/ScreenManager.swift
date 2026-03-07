@@ -10,6 +10,7 @@ import Combine
 class ScreenManager: ObservableObject {
 
     static let shared = ScreenManager()
+    private let focusRetryDelay: TimeInterval = 0.01
 
     private(set) var windows: [String: NotchWindow] = [:]
     private(set) var viewModels: [String: NotchViewModel] = [:]
@@ -91,6 +92,8 @@ class ScreenManager: ObservableObject {
         guard let vm = viewModels[screenUUID],
               let window = windows[screenUUID] else { return }
 
+        vm.cancelCloseTransition()
+
         withAnimation(vm.openAnimation) {
             vm.open()
         }
@@ -102,17 +105,14 @@ class ScreenManager: ObservableObject {
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
 
-        // After layout settles, push keyboard focus to the terminal view
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-            if let tv = TerminalManager.shared.activeTab?.terminalView {
-                window.makeFirstResponder(tv)
-            }
-        }
+        focusActiveTerminal(in: screenUUID)
     }
 
     func closeNotch(screenUUID: String) {
         guard let vm = viewModels[screenUUID],
               let window = windows[screenUUID] else { return }
+
+        vm.beginCloseTransition()
 
         withAnimation(vm.closeAnimation) {
             vm.close()
@@ -124,7 +124,9 @@ class ScreenManager: ObservableObject {
 
     private func detachActiveTab() {
         if let session = TerminalManager.shared.detachActiveTab() {
-            PopoutWindowController.shared.popout(session: session)
+            DispatchQueue.main.async {
+                PopoutWindowController.shared.popout(session: session)
+            }
         }
     }
 
@@ -245,6 +247,22 @@ class ScreenManager: ObservableObject {
             rebuildWindows()
         } else {
             repositionWindows()
+        }
+    }
+
+    private func focusActiveTerminal(in screenUUID: String, attemptsRemaining: Int = 12) {
+        guard let window = windows[screenUUID],
+              let terminalView = TerminalManager.shared.activeTab?.terminalView else { return }
+
+        if terminalView.window === window {
+            window.makeFirstResponder(terminalView)
+            return
+        }
+
+        guard attemptsRemaining > 0 else { return }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + focusRetryDelay) { [weak self] in
+            self?.focusActiveTerminal(in: screenUUID, attemptsRemaining: attemptsRemaining - 1)
         }
     }
 }

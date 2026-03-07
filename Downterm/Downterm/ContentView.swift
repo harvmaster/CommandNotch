@@ -65,6 +65,16 @@ struct ContentView: View {
             .animation(vm.notchState == .open ? vm.openAnimation : vm.closeAnimation, value: vm.notchSize.width)
             .animation(vm.notchState == .open ? vm.openAnimation : vm.closeAnimation, value: vm.notchSize.height)
             .onHover { handleHover($0) }
+            .onChange(of: vm.isCloseTransitionActive) { _, isClosing in
+                if isClosing {
+                    hoverTask?.cancel()
+                } else {
+                    scheduleHoverOpenIfNeeded()
+                }
+            }
+            .onDisappear {
+                hoverTask?.cancel()
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .edgesIgnoringSafeArea(.all)
     }
@@ -146,17 +156,27 @@ struct ContentView: View {
     private func handleHover(_ hovering: Bool) {
         if hovering {
             withAnimation(hoverAnimation) { vm.isHovering = true }
-            guard openNotchOnHover, vm.notchState == .closed else { return }
-
-            hoverTask?.cancel()
-            hoverTask = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: UInt64(minimumHoverDuration * 1_000_000_000))
-                guard !Task.isCancelled, vm.isHovering else { return }
-                vm.requestOpen?()
-            }
+            scheduleHoverOpenIfNeeded()
         } else {
             hoverTask?.cancel()
             withAnimation(hoverAnimation) { vm.isHovering = false }
+        }
+    }
+
+    private func scheduleHoverOpenIfNeeded() {
+        hoverTask?.cancel()
+        guard openNotchOnHover,
+              vm.notchState == .closed,
+              !vm.isCloseTransitionActive,
+              vm.isHovering else { return }
+
+        hoverTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(minimumHoverDuration * 1_000_000_000))
+            guard !Task.isCancelled,
+                  vm.isHovering,
+                  vm.notchState == .closed,
+                  !vm.isCloseTransitionActive else { return }
+            vm.requestOpen?()
         }
     }
 

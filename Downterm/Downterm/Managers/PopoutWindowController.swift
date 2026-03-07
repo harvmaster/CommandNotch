@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SwiftTerm
+import Combine
 
 /// Manages standalone pop-out terminal windows for detached tabs.
 /// Each detached tab gets its own resizable window with the terminal view.
@@ -12,6 +12,7 @@ class PopoutWindowController: NSObject, NSWindowDelegate {
     /// Tracks open pop-out windows so they aren't released prematurely.
     private var windows: [UUID: NSWindow] = [:]
     private var sessions: [UUID: TerminalSession] = [:]
+    private var titleObservers: [UUID: AnyCancellable] = [:]
 
     private override init() {
         super.init()
@@ -20,6 +21,12 @@ class PopoutWindowController: NSObject, NSWindowDelegate {
     /// Creates a new standalone window for the given terminal session.
     func popout(session: TerminalSession) {
         let windowID = session.id
+
+        if let existingWindow = windows[windowID] {
+            existingWindow.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
 
         let win = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 720, height: 480),
@@ -33,12 +40,14 @@ class PopoutWindowController: NSObject, NSWindowDelegate {
         win.delegate = self
         win.isReleasedWhenClosed = false
 
-        // Embed the terminal view directly
-        let tv = session.terminalView
-        tv.removeFromSuperview()
-        tv.frame = NSRect(origin: .zero, size: win.contentView!.bounds.size)
-        tv.autoresizingMask = [.width, .height]
-        win.contentView?.addSubview(tv)
+        let hostingView = NSHostingView(
+            rootView: SwiftTermView(session: session)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.black)
+                .preferredColorScheme(.dark)
+        )
+        hostingView.frame = NSRect(origin: .zero, size: win.contentRect(forFrameRect: win.frame).size)
+        win.contentView = hostingView
 
         win.center()
         win.makeKeyAndOrderFront(nil)
@@ -48,15 +57,21 @@ class PopoutWindowController: NSObject, NSWindowDelegate {
         sessions[windowID] = session
 
         // Update window title when the terminal title changes
-        session.$title
+        titleObservers[windowID] = session.$title
             .receive(on: RunLoop.main)
             .sink { [weak win] title in win?.title = title }
-            .store(in: &popoutCancellables)
     }
 
-    private var popoutCancellables = Set<AnyCancellable>()
-
     // MARK: - NSWindowDelegate
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow,
+              let entry = windows.first(where: { $0.value === window }),
+              let terminalView = sessions[entry.key]?.terminalView,
+              terminalView.window === window else { return }
+
+        window.makeFirstResponder(terminalView)
+    }
 
     func windowWillClose(_ notification: Notification) {
         guard let closingWindow = notification.object as? NSWindow else { return }
@@ -66,8 +81,7 @@ class PopoutWindowController: NSObject, NSWindowDelegate {
             sessions[entry.key]?.terminate()
             sessions.removeValue(forKey: entry.key)
             windows.removeValue(forKey: entry.key)
+            titleObservers.removeValue(forKey: entry.key)
         }
     }
 }
-
-import Combine

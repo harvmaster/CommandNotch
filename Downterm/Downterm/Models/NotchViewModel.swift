@@ -11,6 +11,7 @@ class NotchViewModel: ObservableObject {
     @Published var notchSize: CGSize
     @Published var closedNotchSize: CGSize
     @Published var isHovering: Bool = false
+    @Published var isCloseTransitionActive: Bool = false
 
     let terminalManager = TerminalManager.shared
 
@@ -28,6 +29,8 @@ class NotchViewModel: ObservableObject {
     @AppStorage(NotchSettings.Keys.openSpringDamping)   private var openSpringDamping   = NotchSettings.Defaults.openSpringDamping
     @AppStorage(NotchSettings.Keys.closeSpringResponse) private var closeSpringResponse = NotchSettings.Defaults.closeSpringResponse
     @AppStorage(NotchSettings.Keys.closeSpringDamping)  private var closeSpringDamping  = NotchSettings.Defaults.closeSpringDamping
+
+    private var closeTransitionTask: Task<Void, Never>?
 
     var openAnimation: Animation {
         .spring(response: openSpringResponse, dampingFraction: openSpringDamping)
@@ -62,5 +65,32 @@ class NotchViewModel: ObservableObject {
 
     var openNotchSize: CGSize {
         CGSize(width: openWidth, height: openHeight)
+    }
+
+    var closeInteractionLockDuration: TimeInterval {
+        max(closeSpringResponse + 0.2, 0.35)
+    }
+
+    func beginCloseTransition() {
+        closeTransitionTask?.cancel()
+        isCloseTransitionActive = true
+
+        let delay = closeInteractionLockDuration
+        closeTransitionTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            guard let self, !Task.isCancelled else { return }
+            self.isCloseTransitionActive = false
+            self.closeTransitionTask = nil
+        }
+    }
+
+    func cancelCloseTransition() {
+        closeTransitionTask?.cancel()
+        closeTransitionTask = nil
+        isCloseTransitionActive = false
+    }
+
+    deinit {
+        closeTransitionTask?.cancel()
     }
 }
