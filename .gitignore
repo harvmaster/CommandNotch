@@ -80,3 +80,5 @@ dist/
 build/
 
 **/Release*
+
+**/.DS_Store
