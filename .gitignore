@@ -80,5 +80,6 @@ dist/
 build/
 
 **/Release*
+CommandNotch 20*
 
 **/.DS_Store
