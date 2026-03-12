@@ -227,6 +227,7 @@ struct AnimationSettingsView: View {
     @AppStorage(NotchSettings.Keys.closeSpringDamping)   private var closeDamping   = NotchSettings.Defaults.closeSpringDamping
     @AppStorage(NotchSettings.Keys.hoverSpringResponse)  private var hoverResponse  = NotchSettings.Defaults.hoverSpringResponse
     @AppStorage(NotchSettings.Keys.hoverSpringDamping)   private var hoverDamping   = NotchSettings.Defaults.hoverSpringDamping
+    @AppStorage(NotchSettings.Keys.resizeAnimationDuration) private var resizeDuration = NotchSettings.Defaults.resizeAnimationDuration
 
     var body: some View {
         Form {
@@ -239,6 +240,9 @@ struct AnimationSettingsView: View {
             Section("Hover Animation") {
                 springControls(response: $hoverResponse, damping: $hoverDamping)
             }
+            Section("Resize Animation") {
+                durationControl(duration: $resizeDuration)
+            }
             Section {
                 Button("Reset to Defaults") {
                     openResponse  = NotchSettings.Defaults.openSpringResponse
@@ -247,6 +251,7 @@ struct AnimationSettingsView: View {
                     closeDamping  = NotchSettings.Defaults.closeSpringDamping
                     hoverResponse = NotchSettings.Defaults.hoverSpringResponse
                     hoverDamping  = NotchSettings.Defaults.hoverSpringDamping
+                    resizeDuration = NotchSettings.Defaults.resizeAnimationDuration
                 }
             }
         }
@@ -264,6 +269,15 @@ struct AnimationSettingsView: View {
             Text("Damping")
             Slider(value: damping, in: 0.1...1.5, step: 0.01)
             Text(String(format: "%.2f", damping.wrappedValue)).monospacedDigit().frame(width: 50)
+        }
+    }
+
+    @ViewBuilder
+    private func durationControl(duration: Binding<Double>) -> some View {
+        HStack {
+            Text("Duration")
+            Slider(value: duration, in: 0.05...1.5, step: 0.01)
+            Text(String(format: "%.2fs", duration.wrappedValue)).monospacedDigit().frame(width: 56)
         }
     }
 }
