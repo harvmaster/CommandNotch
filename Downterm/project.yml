@@ -46,3 +46,31 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.commandnotch.app
         PRODUCT_NAME: CommandNotch
         COMBINE_HIDPI_IMAGES: true
+  CommandNotchTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: CommandNotchTests
+    dependencies:
+      - target: CommandNotch
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.commandnotch.CommandNotchTests
+        PRODUCT_NAME: CommandNotchTests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/CommandNotch.app/Contents/MacOS/CommandNotch"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  CommandNotchUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: CommandNotchUITests
+    dependencies:
+      - target: CommandNotch
+    settings:
+      base:
+        DEVELOPMENT_TEAM: G698BP272N
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.commandnotch.CommandNotchUITests
+        PRODUCT_NAME: CommandNotchUITests
+        TEST_TARGET_NAME: CommandNotch

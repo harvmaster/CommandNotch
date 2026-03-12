@@ -48,6 +48,8 @@ enum NotchSettings {
         static let terminalShell         = "terminalShell"
         static let terminalTheme         = "terminalTheme"
         static let terminalSizePresets   = "terminalSizePresets"
+        static let workspaceSummaries    = "workspaceSummaries"
+        static let screenAssignments     = "screenAssignments"
 
         // Hotkeys — each stores a HotkeyBinding JSON string
         static let hotkeyToggle          = "hotkey_toggle"
@@ -212,17 +214,14 @@ enum TerminalSizePresetStore {
     static func load() -> [TerminalSizePreset] {
         let defaults = UserDefaults.standard
         guard let json = defaults.string(forKey: NotchSettings.Keys.terminalSizePresets),
-              let data = json.data(using: .utf8),
-              let presets = try? JSONDecoder().decode([TerminalSizePreset].self, from: data) else {
+              let presets = decodePresets(from: json) else {
             return defaultPresets()
         }
         return presets
     }
 
     static func save(_ presets: [TerminalSizePreset]) {
-        guard let data = try? JSONEncoder().encode(presets),
-              let json = String(data: data, encoding: .utf8) else { return }
-        UserDefaults.standard.set(json, forKey: NotchSettings.Keys.terminalSizePresets)
+        UserDefaults.standard.set(encodePresets(presets), forKey: NotchSettings.Keys.terminalSizePresets)
     }
 
     static func reset() {
@@ -234,11 +233,7 @@ enum TerminalSizePresetStore {
     }
 
     static func defaultPresetsJSON() -> String {
-        guard let data = try? JSONEncoder().encode(defaultPresets()),
-              let json = String(data: data, encoding: .utf8) else {
-            return "[]"
-        }
-        return json
+        encodePresets(defaultPresets())
     }
 
     static func suggestedHotkey(for presets: [TerminalSizePreset]) -> HotkeyBinding? {
@@ -258,5 +253,18 @@ enum TerminalSizePresetStore {
             TerminalSizePreset(name: "Default", width: 640, height: 350, hotkey: HotkeyBinding.cmdShiftDigit(2)),
             TerminalSizePreset(name: "Large", width: 900, height: 500, hotkey: HotkeyBinding.cmdShiftDigit(3)),
         ]
+    }
+
+    static func decodePresets(from json: String) -> [TerminalSizePreset]? {
+        guard let data = json.data(using: .utf8) else { return nil }
+        return try? JSONDecoder().decode([TerminalSizePreset].self, from: data)
+    }
+
+    static func encodePresets(_ presets: [TerminalSizePreset]) -> String {
+        guard let data = try? JSONEncoder().encode(presets),
+              let json = String(data: data, encoding: .utf8) else {
+            return "[]"
+        }
+        return json
     }
 }
