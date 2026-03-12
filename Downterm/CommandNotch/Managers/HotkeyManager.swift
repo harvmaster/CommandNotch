@@ -18,6 +18,7 @@ class HotkeyManager {
     var onNextTab: (() -> Void)?
     var onPreviousTab: (() -> Void)?
     var onDetachTab: (() -> Void)?
+    var onApplySizePreset: ((TerminalSizePreset) -> Void)?
     var onSwitchToTab: ((Int) -> Void)?
 
     /// Tab-level hotkeys only fire when the notch is open.
@@ -49,6 +50,9 @@ class HotkeyManager {
     }
     private var detachBinding: HotkeyBinding {
         binding(for: NotchSettings.Keys.hotkeyDetachTab) ?? .cmdD
+    }
+    private var sizePresets: [TerminalSizePreset] {
+        TerminalSizePresetStore.load()
     }
 
     private func binding(for key: String) -> HotkeyBinding? {
@@ -210,6 +214,13 @@ class HotkeyManager {
         if detachBinding.matches(event) {
             onDetachTab?()
             return true
+        }
+        for preset in sizePresets {
+            guard let binding = preset.hotkey else { continue }
+            if binding.matches(event) {
+                onApplySizePreset?(preset)
+                return true
+            }
         }
 
         // Cmd+1 through Cmd+9
