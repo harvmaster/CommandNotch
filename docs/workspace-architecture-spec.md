@@ -618,7 +618,7 @@ Exit criteria:
 ## Proposed File Layout
 
 ```text
-Downterm/CommandNotch/
+CommandNotch/CommandNotch/
   App/
     CommandNotchApp.swift
     AppDelegate.swift
