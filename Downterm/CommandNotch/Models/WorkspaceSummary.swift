@@ -6,11 +6,13 @@ struct WorkspaceSummary: Identifiable, Equatable, Codable {
     var id: WorkspaceID
     var name: String
     var createdAt: Date
+    var hotkey: HotkeyBinding?
 
-    init(id: WorkspaceID = UUID(), name: String, createdAt: Date = Date()) {
+    init(id: WorkspaceID = UUID(), name: String, createdAt: Date = Date(), hotkey: HotkeyBinding? = nil) {
         self.id = id
         self.name = name
         self.createdAt = createdAt
+        self.hotkey = hotkey
     }
 }
 

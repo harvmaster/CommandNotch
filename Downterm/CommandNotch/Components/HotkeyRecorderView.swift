@@ -76,9 +76,7 @@ struct HotkeyRecorderField: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: HotkeyNSView, context: Context) {
-        nsView.currentLabel = binding.displayString
-        nsView.showRecording = isRecording
-        nsView.needsDisplay = true
+        nsView.update(currentLabel: binding.displayString, isRecording: isRecording)
     }
 }
 
@@ -99,9 +97,7 @@ struct OptionalHotkeyRecorderField: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: HotkeyNSView, context: Context) {
-        nsView.currentLabel = binding?.displayString ?? "Not set"
-        nsView.showRecording = isRecording
-        nsView.needsDisplay = true
+        nsView.update(currentLabel: binding?.displayString ?? "Not set", isRecording: isRecording)
     }
 }
 
@@ -180,6 +176,12 @@ class HotkeyNSView: NSView {
             label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
             label.centerYAnchor.constraint(equalTo: centerYAnchor)
         ])
+        updateLabelAppearance()
+    }
+
+    func update(currentLabel: String, isRecording: Bool) {
+        self.currentLabel = currentLabel
+        showRecording = isRecording
         updateLabelAppearance()
     }
 

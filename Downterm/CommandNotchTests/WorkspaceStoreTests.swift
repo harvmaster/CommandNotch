@@ -9,7 +9,11 @@ final class WorkspaceStoreTests: XCTestCase {
 
         let store = UserDefaultsWorkspaceStore(defaults: defaults)
         let summaries = [
-            WorkspaceSummary(id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!, name: "Main"),
+            WorkspaceSummary(
+                id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
+                name: "Main",
+                hotkey: HotkeyBinding.cmdShiftDigit(4)
+            ),
             WorkspaceSummary(id: UUID(uuidString: "22222222-2222-2222-2222-222222222222")!, name: "Docs")
         ]
 
