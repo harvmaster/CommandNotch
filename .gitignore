@@ -79,7 +79,5 @@ jspm_packages/
 dist/
 build/
 
-**/Release*
-CommandNotch 20*
-
+# Mac... files
 **/.DS_Store
