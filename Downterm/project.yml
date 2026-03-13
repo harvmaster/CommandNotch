@@ -14,6 +14,45 @@ packages:
   SwiftTerm:
     url: https://github.com/migueldeicaza/SwiftTerm.git
     from: "1.2.0"
+schemes:
+  CommandNotch:
+    build:
+      targets:
+        CommandNotch: all
+    test:
+      config: Debug
+      targets:
+        - CommandNotchTests
+        - CommandNotchUITests
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+    management:
+      shared: true
+  Release-CommandNotch:
+    build:
+      targets:
+        CommandNotch: all
+    test:
+      config: Debug
+      targets:
+        - CommandNotchTests
+        - CommandNotchUITests
+    run:
+      config: Release
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+    management:
+      shared: true
 targets:
   CommandNotch:
     type: application
@@ -29,9 +68,9 @@ targets:
       properties:
         CFBundleName: CommandNotch
         CFBundleDisplayName: CommandNotch
-        CFBundleIdentifier: com.commandnotch.app
+        CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)"
         CFBundleVersion: "1"
-        CFBundleShortVersionString: "0.2.0"
+        CFBundleShortVersionString: "0.0.3"
         CFBundlePackageType: APPL
         CFBundleExecutable: CommandNotch
         LSMinimumSystemVersion: "14.0"
