@@ -81,3 +81,6 @@ build/
 
 # Mac... files
 **/.DS_Store
+
+# Releases
+releases/
