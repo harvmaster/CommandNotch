@@ -48,6 +48,7 @@ struct AppSettings: Equatable, Codable {
             fontSize: NotchSettings.Defaults.terminalFontSize,
             shellPath: NotchSettings.Defaults.terminalShell,
             themeRawValue: NotchSettings.Defaults.terminalTheme,
+            scrollbackLines: NotchSettings.Defaults.terminalScrollbackLines,
             sizePresetsJSON: NotchSettings.Defaults.terminalSizePresets
         ),
         hotkeys: HotkeySettings(
@@ -106,6 +107,7 @@ extension AppSettings {
         var fontSize: Double
         var shellPath: String
         var themeRawValue: String
+        var scrollbackLines: Int
         var sizePresetsJSON: String
 
         var theme: TerminalTheme {
@@ -155,6 +157,7 @@ struct TerminalSessionConfiguration: Equatable {
     var fontSize: CGFloat
     var theme: TerminalTheme
     var shellPath: String
+    var scrollbackLines: Int
 }
 
 @MainActor

@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct TerminalSettingsView: View {
+    private static let scrollbackRange = 0...1_000_000
+
     @ObservedObject private var settingsController = AppSettingsController.shared
     @State private var sizePresets: [TerminalSizePreset] = []
 
@@ -36,6 +38,34 @@ struct TerminalSettingsView: View {
                 TextField("Shell path (empty = $SHELL)", text: settingsController.binding(\.terminal.shellPath))
                     .textFieldStyle(.roundedBorder)
                 Text("Leave empty to use your default shell ($SHELL or /bin/zsh).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("Scrollback") {
+                HStack {
+                    Text("Lines")
+                    Spacer()
+                    TextField(
+                        "Scrollback lines",
+                        value: scrollbackBinding,
+                        format: .number.grouping(.automatic)
+                    )
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 140)
+                }
+
+                Stepper(
+                    value: scrollbackBinding,
+                    in: Self.scrollbackRange,
+                    step: scrollbackStepSize
+                ) {
+                    Text("\(settingsController.settings.terminal.scrollbackLines.formatted()) lines")
+                        .monospacedDigit()
+                }
+
+                let estimate = scrollbackEstimate
+                Text("Based on the current terminal size, this may use ~\(estimate.formattedBytes) of RAM (\(estimate.columns) columns x \(estimate.rows) rows visible).")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -92,6 +122,39 @@ struct TerminalSettingsView: View {
 
     private func deletePreset(id: UUID) {
         sizePresets.removeAll { $0.id == id }
+    }
+
+    private var scrollbackBinding: Binding<Int> {
+        Binding(
+            get: { settingsController.settings.terminal.scrollbackLines },
+            set: { newValue in
+                let clampedValue = min(max(Self.scrollbackRange.lowerBound, newValue), Self.scrollbackRange.upperBound)
+                settingsController.update {
+                    $0.terminal.scrollbackLines = clampedValue
+                }
+            }
+        )
+    }
+
+    private var scrollbackEstimate: TerminalScrollbackEstimator.Estimate {
+        TerminalScrollbackEstimator.estimate(
+            scrollbackLines: settingsController.settings.terminal.scrollbackLines,
+            fontSize: settingsController.settings.terminal.fontSize,
+            openWidth: settingsController.settings.display.openWidth,
+            openHeight: settingsController.settings.display.openHeight
+        )
+    }
+
+    private var scrollbackStepSize: Int {
+        let lines = settingsController.settings.terminal.scrollbackLines
+        switch lines {
+        case ..<10_000:
+            return 500
+        case ..<100_000:
+            return 5_000
+        default:
+            return 10_000
+        }
     }
 
     private func applyPreset(_ preset: TerminalSizePreset) {

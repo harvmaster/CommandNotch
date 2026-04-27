@@ -306,7 +306,7 @@ private final class TestAppSettingsStore: AppSettingsStoreType {
 }
 
 private final class ScreenRegistryTestSettingsProvider: TerminalSessionConfigurationProviding {
-    let terminalSessionConfiguration = TerminalSessionConfiguration(fontSize: 13, theme: .terminalApp, shellPath: "")
+    let terminalSessionConfiguration = TerminalSessionConfiguration(fontSize: 13, theme: .terminalApp, shellPath: "", scrollbackLines: 500)
     let hotkeySettings = AppSettings.default.hotkeys
     let terminalSizePresets = TerminalSizePresetStore.loadDefaults()
 }
@@ -317,6 +317,7 @@ private struct ScreenRegistryUnusedTerminalSessionFactory: TerminalSessionFactor
         fontSize: CGFloat,
         theme: TerminalTheme,
         shellPath: String,
+        scrollbackLines: Int,
         initialDirectory: String?
     ) -> TerminalSession {
         fatalError("ScreenRegistryTests should not create live terminal sessions.")

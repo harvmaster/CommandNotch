@@ -7,6 +7,7 @@ protocol TerminalSessionFactoryType {
         fontSize: CGFloat,
         theme: TerminalTheme,
         shellPath: String,
+        scrollbackLines: Int,
         initialDirectory: String?
     ) -> TerminalSession
 }
@@ -16,12 +17,14 @@ struct LiveTerminalSessionFactory: TerminalSessionFactoryType {
         fontSize: CGFloat,
         theme: TerminalTheme,
         shellPath: String,
+        scrollbackLines: Int,
         initialDirectory: String?
     ) -> TerminalSession {
         TerminalSession(
             fontSize: fontSize,
             theme: theme,
             shellPath: shellPath,
+            scrollbackLines: scrollbackLines,
             initialDirectory: initialDirectory
         )
     }
@@ -106,6 +109,7 @@ final class WorkspaceController: ObservableObject {
             fontSize: config.fontSize,
             theme: config.theme,
             shellPath: config.shellPath,
+            scrollbackLines: config.scrollbackLines,
             initialDirectory: activeTab?.currentDirectory
         )
 
@@ -185,6 +189,12 @@ final class WorkspaceController: ObservableObject {
     func updateAllThemes(_ theme: TerminalTheme) {
         for tab in tabs {
             tab.applyTheme(theme)
+        }
+    }
+
+    func updateAllScrollbackLines(_ scrollbackLines: Int) {
+        for tab in tabs {
+            tab.updateScrollbackLines(scrollbackLines)
         }
     }
 }

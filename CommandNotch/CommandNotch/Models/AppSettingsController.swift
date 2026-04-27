@@ -46,7 +46,8 @@ final class AppSettingsController: ObservableObject, TerminalSessionConfiguratio
         TerminalSessionConfiguration(
             fontSize: CGFloat(settings.terminal.fontSize),
             theme: settings.terminal.theme,
-            shellPath: settings.terminal.shellPath
+            shellPath: settings.terminal.shellPath,
+            scrollbackLines: settings.terminal.scrollbackLines
         )
     }
 

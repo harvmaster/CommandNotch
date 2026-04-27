@@ -47,6 +47,7 @@ enum NotchSettings {
         static let terminalFontSize      = "terminalFontSize"
         static let terminalShell         = "terminalShell"
         static let terminalTheme         = "terminalTheme"
+        static let terminalScrollbackLines = "terminalScrollbackLines"
         static let terminalSizePresets   = "terminalSizePresets"
         static let workspaceSummaries    = "workspaceSummaries"
         static let screenAssignments     = "screenAssignments"
@@ -98,6 +99,7 @@ enum NotchSettings {
         static let terminalFontSize: Double     = 13
         static let terminalShell: String        = ""
         static let terminalTheme: String        = TerminalTheme.terminalApp.rawValue
+        static let terminalScrollbackLines: Int = 500
         static let terminalSizePresets: String  = TerminalSizePresetStore.defaultPresetsJSON()
 
         // Default hotkey bindings as JSON
@@ -148,6 +150,7 @@ enum NotchSettings {
             Keys.terminalFontSize:      Defaults.terminalFontSize,
             Keys.terminalShell:         Defaults.terminalShell,
             Keys.terminalTheme:         Defaults.terminalTheme,
+            Keys.terminalScrollbackLines: Defaults.terminalScrollbackLines,
             Keys.terminalSizePresets:   Defaults.terminalSizePresets,
 
             Keys.hotkeyToggle:          Defaults.hotkeyToggle,

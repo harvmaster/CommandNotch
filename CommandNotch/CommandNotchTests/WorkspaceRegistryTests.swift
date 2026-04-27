@@ -191,7 +191,7 @@ private final class InMemoryWorkspaceStore: WorkspaceStoreType {
 }
 
 private final class TestSettingsProvider: TerminalSessionConfigurationProviding {
-    let terminalSessionConfiguration = TerminalSessionConfiguration(fontSize: 13, theme: .terminalApp, shellPath: "")
+    let terminalSessionConfiguration = TerminalSessionConfiguration(fontSize: 13, theme: .terminalApp, shellPath: "", scrollbackLines: 500)
     let hotkeySettings = AppSettings.default.hotkeys
     let terminalSizePresets = TerminalSizePresetStore.loadDefaults()
 }
@@ -204,6 +204,7 @@ private final class RecordingTerminalSessionFactory: TerminalSessionFactoryType 
         fontSize: CGFloat,
         theme: TerminalTheme,
         shellPath: String,
+        scrollbackLines: Int,
         initialDirectory: String?
     ) -> TerminalSession {
         requestedDirectories.append(initialDirectory)
@@ -211,6 +212,7 @@ private final class RecordingTerminalSessionFactory: TerminalSessionFactoryType 
             fontSize: fontSize,
             theme: theme,
             shellPath: shellPath,
+            scrollbackLines: scrollbackLines,
             initialDirectory: initialDirectory,
             startImmediately: false
         )
@@ -223,6 +225,7 @@ private struct UnusedTerminalSessionFactory: TerminalSessionFactoryType {
         fontSize: CGFloat,
         theme: TerminalTheme,
         shellPath: String,
+        scrollbackLines: Int,
         initialDirectory: String?
     ) -> TerminalSession {
         fatalError("WorkspaceRegistryTests should not create live terminal sessions.")

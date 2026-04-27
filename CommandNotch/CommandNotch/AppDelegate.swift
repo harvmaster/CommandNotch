@@ -33,6 +33,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         observeSizePreferences()
         observeFontSizeChanges()
         observeTerminalThemeChanges()
+        observeTerminalScrollbackChanges()
         applyUITestLaunchBehaviorIfNeeded()
     }
 
@@ -86,6 +87,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             .removeDuplicates()
             .sink { newTheme in
                 WorkspaceRegistry.shared.updateAllWorkspacesThemes(TerminalTheme.resolve(newTheme))
+            }
+            .store(in: &cancellables)
+    }
+
+    private func observeTerminalScrollbackChanges() {
+        settingsController.$settings
+            .map(\.terminal.scrollbackLines)
+            .removeDuplicates()
+            .sink { scrollbackLines in
+                WorkspaceRegistry.shared.updateAllWorkspacesScrollbackLines(scrollbackLines)
             }
             .store(in: &cancellables)
     }

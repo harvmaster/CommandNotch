@@ -2,6 +2,58 @@ import AppKit
 import SwiftTerm
 import Combine
 
+/// Tracks whether the terminal viewport should follow live output or preserve
+/// the user's current scrollback position.
+final class TerminalScrollCoordinator {
+    private let bottomThreshold: Double
+    private var suppressScrollTracking = false
+
+    private(set) var followsOutput = true
+    private(set) var preservedScrollPosition: Double = 1
+
+    init(bottomThreshold: Double = 0.999) {
+        self.bottomThreshold = bottomThreshold
+    }
+
+    func terminalDidScroll(to position: Double, canScroll: Bool) {
+        guard !suppressScrollTracking else { return }
+
+        guard canScroll else {
+            followsOutput = true
+            preservedScrollPosition = 1
+            return
+        }
+
+        let clampedPosition = min(max(position, 0), 1)
+        if clampedPosition >= bottomThreshold {
+            followsOutput = true
+            preservedScrollPosition = 1
+        } else {
+            followsOutput = false
+            preservedScrollPosition = clampedPosition
+        }
+    }
+
+    func outputRestorePosition(canScroll: Bool) -> Double? {
+        guard canScroll, !followsOutput else { return nil }
+        return preservedScrollPosition
+    }
+
+    @discardableResult
+    func userDidStartTyping() -> Bool {
+        let shouldJumpToBottom = !followsOutput
+        followsOutput = true
+        preservedScrollPosition = 1
+        return shouldJumpToBottom
+    }
+
+    func suppressTracking<T>(_ body: () -> T) -> T {
+        suppressScrollTracking = true
+        defer { suppressScrollTracking = false }
+        return body()
+    }
+}
+
 /// Wraps a single SwiftTerm TerminalView + LocalProcess pair.
 @MainActor
 class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @preconcurrency TerminalViewDelegate {
@@ -12,7 +64,9 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
     private var keyEventMonitor: Any?
     private let backgroundColor = NSColor.black
     private let configuredShellPath: String
+    private var scrollbackLines: Int
     private let launchDirectory: String
+    private let scrollCoordinator = TerminalScrollCoordinator()
 
     @Published var title: String = "shell"
     @Published var isRunning: Bool = true
@@ -22,11 +76,13 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
         fontSize: CGFloat,
         theme: TerminalTheme,
         shellPath: String,
+        scrollbackLines: Int,
         initialDirectory: String? = nil,
         startImmediately: Bool = true
     ) {
         terminalView = TerminalView(frame: NSRect(x: 0, y: 0, width: 600, height: 300))
         configuredShellPath = shellPath
+        self.scrollbackLines = max(0, scrollbackLines)
         launchDirectory = Self.resolveInitialDirectory(initialDirectory)
         currentDirectory = launchDirectory
         super.init()
@@ -36,6 +92,7 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
         let font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
         terminalView.font = font
         applyTheme(theme)
+        updateScrollbackLines(self.scrollbackLines)
         installCommandArrowMonitor()
 
         if startImmediately {
@@ -128,6 +185,12 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
         terminalView.installColors(theme.ansiColors)
     }
 
+    func updateScrollbackLines(_ scrollbackLines: Int) {
+        let sanitizedScrollbackLines = max(0, scrollbackLines)
+        self.scrollbackLines = sanitizedScrollbackLines
+        terminalView.getTerminal().changeHistorySize(sanitizedScrollbackLines)
+    }
+
     func terminate() {
         process?.terminate()
         process = nil
@@ -142,7 +205,16 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
 
     nonisolated func dataReceived(slice: ArraySlice<UInt8>) {
         let data = slice
-        Task { @MainActor in self.terminalView.feed(byteArray: data) }
+        Task { @MainActor in
+            if let restorePosition = self.scrollCoordinator.outputRestorePosition(canScroll: self.terminalView.canScroll) {
+                self.scrollCoordinator.suppressTracking {
+                    self.terminalView.feed(byteArray: data)
+                    self.terminalView.scroll(toPosition: restorePosition)
+                }
+            } else {
+                self.terminalView.feed(byteArray: data)
+            }
+        }
     }
 
     nonisolated func getWindowSize() -> winsize {
@@ -155,6 +227,9 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
     // MARK: - TerminalViewDelegate
 
     func send(source: TerminalView, data: ArraySlice<UInt8>) {
+        if scrollCoordinator.userDidStartTyping() {
+            terminalView.scroll(toPosition: 1)
+        }
         process?.send(data: data)
     }
 
@@ -179,7 +254,9 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
         currentDirectory = normalizedDirectory
     }
 
-    func scrolled(source: TerminalView, position: Double) {}
+    func scrolled(source: TerminalView, position: Double) {
+        scrollCoordinator.terminalDidScroll(to: position, canScroll: source.canScroll)
+    }
     func rangeChanged(source: TerminalView, startY: Int, endY: Int) {}
 
     func clipboardCopy(source: TerminalView, content: Data) {

@@ -26,6 +26,7 @@ final class AppSettingsStoreTests: XCTestCase {
         settings.appearance.blurRadius = 4.5
         settings.terminal.fontSize = 16
         settings.terminal.themeRawValue = TerminalTheme.dracula.rawValue
+        settings.terminal.scrollbackLines = 25_000
         settings.terminal.sizePresetsJSON = TerminalSizePresetStore.encodePresets([
             TerminalSizePreset(name: "Wide", width: 960, height: 420, hotkey: .cmdShiftDigit(4))
         ])

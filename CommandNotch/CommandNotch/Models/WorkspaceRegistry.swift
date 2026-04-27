@@ -157,6 +157,12 @@ final class WorkspaceRegistry: ObservableObject {
         }
     }
 
+    func updateAllWorkspacesScrollbackLines(_ scrollbackLines: Int) {
+        for controller in controllers.values {
+            controller.updateAllScrollbackLines(scrollbackLines)
+        }
+    }
+
     private func resolvedWorkspaceName(from proposedName: String?) -> String {
         let trimmed = proposedName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !trimmed.isEmpty {
