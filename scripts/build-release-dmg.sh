@@ -44,7 +44,6 @@ DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}" \
 
 ditto "$archive_path/Products/Applications/CommandNotch.app" "$app_path"
 ditto "$app_path" "$staging_dir/CommandNotch.app"
-ln -s /Applications "$staging_dir/Applications"
 
 create-dmg \
   --volname "CommandNotch" \

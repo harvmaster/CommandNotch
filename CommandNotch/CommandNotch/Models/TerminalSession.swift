@@ -62,6 +62,7 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
     let terminalView: TerminalView
     private var process: LocalProcess?
     private var keyEventMonitor: Any?
+    private var scrollEventMonitor: Any?
     private let backgroundColor = NSColor.black
     private let configuredShellPath: String
     private var scrollbackLines: Int
@@ -95,6 +96,7 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
         applyTheme(theme)
         updateScrollbackLines(self.scrollbackLines)
         installCommandArrowMonitor()
+        installScrollWheelMonitor()
 
         if startImmediately {
             startShell()
@@ -106,6 +108,9 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
     deinit {
         if let keyEventMonitor {
             NSEvent.removeMonitor(keyEventMonitor)
+        }
+        if let scrollEventMonitor {
+            NSEvent.removeMonitor(scrollEventMonitor)
         }
     }
 
@@ -187,6 +192,53 @@ class TerminalSession: NSObject, ObservableObject, LocalProcessDelegate, @precon
             }
 
             self.terminalView.send(data: sequence[...])
+            return nil
+        }
+    }
+
+    private func installScrollWheelMonitor() {
+        scrollEventMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+            guard let self else { return event }
+            guard let window = self.terminalView.window else { return event }
+            guard event.window === window else { return event }
+            guard window.firstResponder === self.terminalView else { return event }
+
+            let terminal = self.terminalView.getTerminal()
+            guard TerminalScrollWheelRouter.shouldSendMouseWheel(
+                allowMouseReporting: self.terminalView.allowMouseReporting,
+                mouseMode: terminal.mouseMode,
+                deltaY: event.deltaY
+            ) else {
+                return event
+            }
+
+            let localPoint = self.terminalView.convert(event.locationInWindow, from: nil)
+            let dims = terminal.getDims()
+            let hit = TerminalScrollWheelRouter.gridPosition(
+                point: localPoint,
+                bounds: self.terminalView.bounds,
+                cols: dims.cols,
+                rows: dims.rows
+            )
+            let button = event.deltaY > 0 ? 4 : 5
+            let flags = terminal.encodeButton(
+                button: button,
+                release: false,
+                shift: event.modifierFlags.contains(.shift),
+                meta: event.modifierFlags.contains(.option),
+                control: event.modifierFlags.contains(.control)
+            )
+
+            for _ in 0..<TerminalScrollWheelRouter.velocity(for: event.deltaY) {
+                terminal.sendEvent(
+                    buttonFlags: flags,
+                    x: hit.x,
+                    y: hit.y,
+                    pixelX: hit.pixelX,
+                    pixelY: hit.pixelY
+                )
+            }
+
             return nil
         }
     }
